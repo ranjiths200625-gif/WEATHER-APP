@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather Wizard</title>
+<style>
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(to right, #2980b9, #6dd5fa);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    color: #fff;
+}
+h1 {
+    font-size: 3rem;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+}
+input, button {
+    padding: 10px 15px;
+    margin: 5px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+}
+button {
+    background: #fff;
+    color: #2980b9;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+button:hover {
+    background: #f1f1f1;
+}
+.weather {
+    margin-top: 20px;
+    text-align: center;
+    background: rgba(0,0,0,0.3);
+    padding: 25px;
+    border-radius: 15px;
+    backdrop-filter: blur(5px);
+}
+.weather img {
+    width: 100px;
+    animation: float 2s infinite alternate;
+}
+@keyframes float {
+    from { transform: translateY(0px);}
+    to { transform: translateY(-10px);}
+}
+</style>
+</head>
+<body>
+<h1>Weather Wizard</h1>
+<div>
+<input type="text" id="cityInput" placeholder="Enter city">
+<button onclick="getWeatherByCity()">Get Weather</button>
+<button onclick="getWeatherByLocation()">My Location</button>
+</div>
+<div class="weather" id="weatherDisplay"></div>
+<script>
+const apiKey='YOUR_API_KEY_HERE';
+const weatherDisplay=document.getElementById('weatherDisplay');
+async function getWeather(city){
+let res=await fetch(https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric);
+let data=await res.json();
+displayWeather(data);
+}
+async function getWeatherByCoords(lat,lon){
+let res=await fetch(https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric);
+let data=await res.json();
+displayWeather(data);
+}
+function displayWeather(d){
+weatherDisplay.innerHTML=`
+<h2>${d.name}, ${d.sys.country}</h2>
+<img src="https://openweathermap.org/img/wn/${d.weather[0].icon}@2x.png">
+<p><strong>${d.weather[0].main}</strong> - ${d.weather[0].description}</p>
+<p>Temp: ${d.main.temp}°C | Feels like: ${d.main.feels_like}°C</p>
+<p>Humidity: ${d.main.humidity}% | Wind: ${d.wind.speed} m/s</p>
+`;
+}
+function getWeatherByCity(){let city=document.getElementById('cityInput').value;if(city)getWeather(city);}
+function getWeatherByLocation(){
+if(navigator.geolocation){
+navigator.geolocation.getCurrentPosition(pos=>getWeatherByCoords(pos.coords.latitude,pos.coords.longitude));
+}}
+</script>
+</body>
+</html>
